@@ -48,6 +48,7 @@ SoapyRTLSDR::SoapyRTLSDR(const SoapySDR::Kwargs &args):
 #if HAS_RTLSDR_SET_BIAS_TEE
     biasTee(false),
 #endif
+    krakenNoiseSource(false),
 #if HAS_RTLSDR_SET_DITHERING
     dithering(true),
 #endif
@@ -638,6 +639,16 @@ SoapySDR::ArgInfoList SoapyRTLSDR::getSettingInfo(void) const
     setArgs.push_back(biasTeeArg);
 #endif
 
+    SoapySDR::ArgInfo krakenNoiseSourceArg;
+
+    krakenNoiseSourceArg.key = "kraken_noise_source";
+    krakenNoiseSourceArg.value = "false";
+    krakenNoiseSourceArg.name = "Kraken Noise Source";
+    krakenNoiseSourceArg.description = "KrakenSDR GPIO Noise Source";
+    krakenNoiseSourceArg.type = SoapySDR::ArgInfo::BOOL;
+
+    setArgs.push_back(krakenNoiseSourceArg);
+
 #if HAS_RTLSDR_SET_DITHERING
     SoapySDR::ArgInfo ditheringArg;
 
@@ -701,6 +712,12 @@ void SoapyRTLSDR::writeSetting(const std::string &key, const std::string &value)
         rtlsdr_set_bias_tee(dev, biasTee ? 1 : 0);
     }
 #endif
+    else if (key == "kraken_noise_source")
+    {
+        krakenNoiseSource = (value == "true") ? true : false;
+        SoapySDR_logf(SOAPY_SDR_DEBUG, "RTL-SDR Kraken noise source mode: %s", krakenNoiseSource ? "true" : "false");
+        rtlsdr_set_bias_tee_gpio(dev, 1, krakenNoiseSource ? 1 : 0);
+    }
 #if HAS_RTLSDR_SET_DITHERING
     else if (key == "dithering")
     {
@@ -727,6 +744,8 @@ std::string SoapyRTLSDR::readSetting(const std::string &key) const
     } else if (key == "biastee") {
         return biasTee?"true":"false";
 #endif
+    } else if (key == "kraken_noise_source") {
+        return krakenNoiseSource ? "true" : "false";
 #if HAS_RTLSDR_SET_DITHERING
     } else if (key == "dithering") {
         return dithering?"true":"false";

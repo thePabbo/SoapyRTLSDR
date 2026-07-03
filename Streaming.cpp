@@ -82,7 +82,7 @@ SoapySDR::ArgInfoList SoapyRTLSDR::getStreamArgsInfo(const int direction, const 
 
     SoapySDR::ArgInfo asyncbuffsArg;
     asyncbuffsArg.key = "asyncBuffs";
-    asyncbuffsArg.value = "0";
+    asyncbuffsArg.value = "32";
     asyncbuffsArg.name = "Async buffers";
     asyncbuffsArg.description = "Number of async usb buffers (advanced).";
     asyncbuffsArg.units = "buffers";
@@ -255,7 +255,7 @@ SoapySDR::Stream *SoapyRTLSDR::setupStream(
     }
     SoapySDR_logf(SOAPY_SDR_DEBUG, "RTL-SDR Using %d buffers", numBuffers);
 
-    asyncBuffs = 0;
+    asyncBuffs = 32;
     if (args.count("asyncBuffs") != 0)
     {
         try
